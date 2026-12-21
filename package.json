@@ -1,0 +1,13 @@
+{
+  "name": "regulated-asset-freeze",
+  "version": "0.1.0-incomplete",
+  "description": "Stellar regulated asset authorization and clawback helper",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^13.0.0"
+  }
+}
