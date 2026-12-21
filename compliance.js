@@ -7,8 +7,11 @@ async function enableRegulatedFlags(issuerSecret) {
   const pair = StellarSdk.Keypair.fromSecret(issuerSecret);
   const acc = await server.loadAccount(pair.publicKey());
 
-  // TODO(1): Add AuthClawbackEnabledFlag in addition to AuthRequiredFlag and AuthRevocableFlag
-  const flags = StellarSdk.AuthRequiredFlag | StellarSdk.AuthRevocableFlag;
+  const flags =
+    StellarSdk.AuthRequiredFlag |
+    StellarSdk.AuthRevocableFlag |
+    StellarSdk.AuthClawbackEnabledFlag;
+
   const tx = new StellarSdk.TransactionBuilder(acc, { fee: StellarSdk.BASE_FEE, networkPassphrase })
     .addOperation(StellarSdk.Operation.setOptions({ setFlags: flags }))
     .setTimeout(180)
@@ -18,13 +21,37 @@ async function enableRegulatedFlags(issuerSecret) {
 }
 
 async function setTrustlineAuth(issuerSecret, userPublicKey, assetCode, authorize) {
-  // TODO(2): Implement using Operation.setTrustLineFlags with flags.authorized
-  throw new Error('Not implemented: setTrustlineAuth');
+  const issuer = StellarSdk.Keypair.fromSecret(issuerSecret);
+  const acc = await server.loadAccount(issuer.publicKey());
+  const asset = new StellarSdk.Asset(assetCode, issuer.publicKey());
+
+  const tx = new StellarSdk.TransactionBuilder(acc, { fee: StellarSdk.BASE_FEE, networkPassphrase })
+    .addOperation(StellarSdk.Operation.setTrustLineFlags({
+      trustor: userPublicKey,
+      asset,
+      flags: { authorized: Boolean(authorize) }
+    }))
+    .setTimeout(180)
+    .build();
+  tx.sign(issuer);
+  return server.submitTransaction(tx);
 }
 
 async function clawbackTokens(issuerSecret, fromPublicKey, assetCode, amount) {
-  // TODO(3): Implement using Operation.clawback({ asset, from, amount })
-  throw new Error('Not implemented: clawbackTokens');
+  const issuer = StellarSdk.Keypair.fromSecret(issuerSecret);
+  const acc = await server.loadAccount(issuer.publicKey());
+  const asset = new StellarSdk.Asset(assetCode, issuer.publicKey());
+
+  const tx = new StellarSdk.TransactionBuilder(acc, { fee: StellarSdk.BASE_FEE, networkPassphrase })
+    .addOperation(StellarSdk.Operation.clawback({
+      asset,
+      from: fromPublicKey,
+      amount: String(amount)
+    }))
+    .setTimeout(180)
+    .build();
+  tx.sign(issuer);
+  return server.submitTransaction(tx);
 }
 
 module.exports = { enableRegulatedFlags, setTrustlineAuth, clawbackTokens };
