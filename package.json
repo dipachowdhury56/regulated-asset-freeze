@@ -1,6 +1,6 @@
 {
   "name": "regulated-asset-freeze",
-  "version": "0.1.0-incomplete",
+  "version": "1.0.0",
   "description": "Stellar regulated asset authorization and clawback helper",
   "main": "server.js",
   "scripts": {
